@@ -1,0 +1,96 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# requirements.txt  —  ROOT (training + evaluation + data pipeline)
+# crack-severity-classification/requirements.txt
+#
+# Covers everything in:
+#   src/data/          dataset.py, transforms.py, relabel.py, split.py
+#   src/models/        efficientnet.py, loss.py, gradcam.py, eigencam.py
+#   src/training/      train.py, trainer.py, scheduler.py
+#   src/evaluation/    evaluate.py, benchmark.py, latency_test.py, human_eval.py
+#   src/utils/         config.py, rw_csi.py, logger.py, seed.py
+#   notebooks/         01 through 06
+#   deployment/        conversion pipeline (export_onnx, onnx_to_tf, tf_to_tflite)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Deep learning framework ───────────────────────────────────────────────────
+# Core training, model definition, loss functions, Grad-CAM backward pass
+torch>=2.1.0
+torchvision>=0.16.0
+
+# ── Model backbone ────────────────────────────────────────────────────────────
+# EfficientNetV2-S pretrained on ImageNet-21k
+# Used in: src/models/efficientnet.py
+timm>=0.9.12
+
+# ── Augmentation pipeline ─────────────────────────────────────────────────────
+# Albumentations pipeline in src/data/transforms.py
+# Specifically: RandomRotate90, HorizontalFlip, VerticalFlip,
+#               RandomBrightnessContrast, GaussNoise,
+#               MotionBlur, Defocus, ImageCompression, CLAHE, Normalize
+albumentations>=1.3.1
+
+# ── Computer vision utilities ─────────────────────────────────────────────────
+# Used in: src/data/relabel.py (RW-CSI crack pixel counting, skeletonization)
+#          src/models/gradcam.py, eigencam.py (heatmap overlay generation)
+opencv-python>=4.8.0
+
+# ── Numerical computing ───────────────────────────────────────────────────────
+numpy>=1.24.0
+scipy>=1.11.0              # Skeletonization for crack_length_ratio in RW-CSI
+
+# ── Evaluation metrics ────────────────────────────────────────────────────────
+# Used in: src/evaluation/evaluate.py
+# Macro F1, ROC-AUC (OvR), ECE, per-class precision/recall, confusion matrix
+scikit-learn>=1.3.0
+
+# ── Plotting and figures ──────────────────────────────────────────────────────
+# Used in: src/evaluation/evaluate.py (ROC curves, confusion matrix, ECE plot)
+#          notebooks/01_eda.ipynb (domain distribution, RW-CSI histogram)
+#          notebooks/03_augmentation_preview.ipynb
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ── Image loading ─────────────────────────────────────────────────────────────
+Pillow>=10.0.0
+
+# ── ONNX export ───────────────────────────────────────────────────────────────
+# Used in: deployment/conversion/export_onnx.py
+onnx>=1.14.1
+onnxruntime>=1.16.3
+
+# ── TFLite conversion ─────────────────────────────────────────────────────────
+# Used in: deployment/conversion/onnx_to_tf.py, tf_to_tflite.py
+# INT8 post-training quantisation of severity head
+tensorflow>=2.13.0
+
+# ── Config loading ────────────────────────────────────────────────────────────
+# Used in: src/utils/config.py — loads phase1/2/3 YAML configs + rw_csi_weights.yaml
+pyyaml>=6.0.1
+
+# ── Progress bars ─────────────────────────────────────────────────────────────
+tqdm>=4.65.0
+
+# ── GPS distance calculation ──────────────────────────────────────────────────
+# Used in: src/utils/rw_csi.py — Haversine distance for site grouping
+# (mirrors locationService.ts logic on the Python side for human_eval.py)
+haversine>=2.8.0
+
+# ── Data version control ──────────────────────────────────────────────────────
+# Tracks data/raw/, data/processed/, outputs/checkpoints/ via .dvc pointer files
+dvc>=3.0.0
+
+# ── Notebook environment ──────────────────────────────────────────────────────
+# Notebooks 01–06: EDA, relabeling, augmentation preview, baseline comparison,
+#                  Grad-CAM visualization, human eval protocol
+jupyter>=1.0.0
+ipywidgets>=8.0.0          # Interactive widgets in notebooks (e.g. image sliders)
+
+# ── Annotation tooling (RW-CSI computation support) ───────────────────────────
+# Label Studio is installed separately (not pip) — see notebooks/02_relabeling_protocol.ipynb
+# shapely used for polygon area calculations during RW-CSI annotation parsing
+shapely>=2.0.0
+
+# ── Experiment tracking (optional but recommended) ────────────────────────────
+# Used in: src/training/trainer.py for logging metrics per epoch
+# Can be disabled by setting logger: none in YAML config
+wandb>=0.16.0

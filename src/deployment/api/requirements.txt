@@ -1,0 +1,43 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# requirements.txt  —  DEPLOYMENT API  (Flask cloud inference server)
+# crack-severity-classification/deployment/api/requirements.txt
+#
+# Covers everything in:
+#   deployment/api/app.py           Flask app, /predict and /heatmap endpoints
+#   deployment/api/inference.py     Model loading, preprocessing, prediction
+#   deployment/api/gradcam_api.py   Server-side Grad-CAM (full float32 model,
+#                                   backward pass — cannot run on TFLite)
+#
+# This file is intentionally minimal.
+# No training libs (albumentations, dvc, scikit-learn, etc.) — server only loads
+# the exported best_checkpoint.pt and runs forward + backward for Grad-CAM.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Web server ────────────────────────────────────────────────────────────────
+flask>=3.0.0
+gunicorn>=21.2.0            # Production WSGI server — Procfile: gunicorn app:app
+
+# ── Deep learning — inference + Grad-CAM backward pass ───────────────────────
+# Full float32 PyTorch model is loaded server-side so Grad-CAM can run.
+# Auxiliary head is already stripped in the exported checkpoint.
+torch>=2.1.0
+torchvision>=0.16.0
+
+# ── Model backbone ────────────────────────────────────────────────────────────
+# Needed to reconstruct EfficientNetV2-S architecture before loading weights
+timm>=0.9.12
+
+# ── Image handling ────────────────────────────────────────────────────────────
+# Decodes base64 JPEG from /predict and /heatmap POST requests
+Pillow>=10.0.0
+
+# ── Numerical computing ───────────────────────────────────────────────────────
+# Array ops in inference.py (normalisation, softmax) and Grad-CAM overlay blending
+numpy>=1.24.0
+
+# ── Grad-CAM heatmap generation ───────────────────────────────────────────────
+# opencv used in gradcam_api.py to:
+#   - apply colormap (cv2.applyColorMap + cv2.COLORMAP_JET)
+#   - blend heatmap with original image (cv2.addWeighted)
+#   - encode result as base64 JPEG for API response
+opencv-python-headless>=4.8.0   # headless variant — no GUI deps needed on server

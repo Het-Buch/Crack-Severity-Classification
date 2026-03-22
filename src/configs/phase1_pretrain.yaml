@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────
+# Phase 1 — Pre-training Config
+# Dataset : Kaggle Concrete Crack Images (binary, 40k)
+# Goal    : Warm-start backbone with crack-aware features
+# Backbone: Fully FROZEN — only binary head trains
+# ─────────────────────────────────────────────────────────
+
+phase: 1
+name: "phase1_pretrain"
+
+# Data
+dataset:
+  root: "data/processed"
+  split: "train"
+  binary_mode: true          # Uses only crack / no-crack labels
+  image_size: 224
+  num_workers: 4
+
+# Model
+model:
+  backbone: "efficientnetv2_s"
+  pretrained: "imagenet21k"
+  freeze_backbone: true       # Backbone fully frozen in Phase 1
+  num_classes: 4              # Full head built now, only binary head used
+  dropout: 0.4
+  se_block: true
+  dual_head: true
+
+# Training
+training:
+  epochs: 10
+  batch_size: 64
+  optimizer: "adamw"
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  loss: "bce"                 # Binary cross-entropy on auxiliary head only
+  label_smoothing: 0.0        # No smoothing in Phase 1
+  use_weighted_sampler: false # Binary dataset is balanced
+
+# Scheduler
+scheduler:
+  type: "cosine"
+  T_max: 10
+  eta_min: 1.0e-6
+
+# Checkpointing
+checkpoint_dir: "outputs/checkpoints/phase1"
+save_best_metric: "val_f1"
+early_stopping_patience: 5
+
+# Logging
+log_dir: "outputs/logs/phase1"
+log_interval: 10             # Log every N batches

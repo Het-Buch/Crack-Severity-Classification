@@ -1,0 +1,51 @@
+{
+  "expo": {
+    "name": "CrackSev",
+    "slug": "cracksev",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icons/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/icons/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1F4E79"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.cracksev.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "CrackSev uses the camera to capture crack images for severity analysis.",
+        "NSPhotoLibraryUsageDescription": "CrackSev accesses your photo library so you can upload crack images.",
+        "NSLocationWhenInUseUsageDescription": "CrackSev uses your location to group inspections at the same site for trend tracking."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icons/adaptive-icon.png",
+        "backgroundColor": "#1F4E79"
+      },
+      "package": "com.cracksev.app",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/icons/favicon.png"
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-image-picker",
+      "expo-location",
+      "expo-file-system",
+      "expo-media-library"
+    ],
+    "extra": {
+      "apiBaseUrl": "https://your-flask-api-url.com"
+    }
+  }
+}

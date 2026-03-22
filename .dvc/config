@@ -1,0 +1,13 @@
+[core]
+    autostage = true
+    analytics = false
+
+[remote "storage"]
+    url = s3://your-bucket-name/cracksev-dvc-cache
+    # Change to your actual remote:
+    # gdrive:  gdrive://your-folder-id
+    # local:   /path/to/shared/drive
+    # azure:   azure://your-container/cracksev
+
+[remote "local_backup"]
+    url = /tmp/cracksev-dvc-local

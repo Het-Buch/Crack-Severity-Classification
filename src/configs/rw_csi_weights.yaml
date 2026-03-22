@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# configs/rw_csi_weights.yaml
+#
+# RW-CSI formula weights and severity class thresholds.
+# Read by: src/data/relabel.py, src/utils/rw_csi.py
+#
+# Formula:
+#   RW-CSI = alpha * norm_crack_thickness
+#           + beta  * crack_density
+#           + gamma * crack_length_ratio
+#
+# Weight rationale:
+#   alpha = 0.5  — thickness is most directly correlated with ACI width class
+#   beta  = 0.3  — density captures branching/alligator patterns
+#   gamma = 0.2  — length catches long hairline cracks missed by density alone
+#
+# Threshold calibration:
+#   Thresholds were set by annotating 500 images with ACI qualitative labels
+#   and optimising boundaries to maximise Cohen's Kappa (target > 0.82).
+#   Adjust these values AFTER running notebooks/02_relabeling_protocol.ipynb
+#   if your Kappa is below 0.80 on your validation sample.
+# ─────────────────────────────────────────────────────────────────────────────
+
+rw_csi:
+
+  # Formula weights — must sum to 1.0
+  alpha: 0.5   # norm_crack_thickness weight
+  beta:  0.3   # crack_density weight
+  gamma: 0.2   # crack_length_ratio weight
+
+  # Severity class boundaries
+  thresholds:
+    manageable_max: 0.015   # RW-CSI <= 0.015  → Class 1 (Manageable)
+    severe_max:     0.060   # RW-CSI <= 0.060  → Class 2 (Severe)
+                            # RW-CSI >  0.060  → Class 3 (Very Severe)
+
+  # Class labels (for reference — also defined in src/data/relabel.py)
+  class_names:
+    0: "No Crack"
+    1: "Manageable"
+    2: "Severe"
+    3: "Very Severe"
+
+  # ACI 224R-01 qualitative mapping (informational only)
+  aci_mapping:
+    1: "Hairline crack — barely visible, surface crazing"
+    2: "Clearly visible crack — linear or branching"
+    3: "Wide/deep crack — alligator pattern, spalling, exposed rebar"

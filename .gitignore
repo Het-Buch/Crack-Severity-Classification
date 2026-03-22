@@ -1,0 +1,156 @@
+# ─────────────────────────────────────────────
+#  CrackSev — .gitignore
+#  All model outputs, data, and environment
+#  files are excluded from version control.
+#  Use DVC for data/model artifact tracking.
+# ─────────────────────────────────────────────
+
+# ── Python ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+*.so
+.eggs/
+
+# ── Virtual environments ───────────────────────
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.conda/
+*.conda
+
+# ── Jupyter Notebooks ─────────────────────────
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+# Keep notebooks but ignore output cells
+# (use nbstripout in pre-commit hooks)
+
+# ── Model outputs & checkpoints ───────────────
+outputs/
+outputs/checkpoints/
+outputs/logs/
+outputs/plots/
+outputs/gradcam_samples/
+*.pt
+*.pth
+*.ckpt
+# Exported model artifacts (tracked via DVC)
+deployment/models_export/best_checkpoint.pt
+deployment/models_export/crack_model.onnx
+# TFLite model (tracked via DVC)
+mobile_app/assets/model/crack_severity.tflite
+deployment/models_export/crack_severity.tflite
+
+# ── Dataset files (tracked via DVC) ───────────
+data/raw/
+data/processed/
+# Keep annotation JSON files in git
+# (small enough, important for reproducibility)
+!data/annotations/*.json
+
+# ── Logs ──────────────────────────────────────
+*.log
+logs/
+wandb/
+mlruns/
+lightning_logs/
+tensorboard_runs/
+runs/
+
+# ── OS & Editor ───────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ── Environment & secrets ─────────────────────
+.env
+.env.local
+.env.production
+.env.staging
+*.env
+secrets.yaml
+secrets.json
+api_keys.txt
+
+# ── Node / React Native ───────────────────────
+mobile_app/node_modules/
+mobile_app/.expo/
+mobile_app/dist/
+mobile_app/build/
+mobile_app/.expo-shared/
+mobile_app/ios/
+mobile_app/android/
+mobile_app/.metro-health-check*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm
+.yarn/cache
+.yarn/unplugged
+.pnp.*
+
+# ── Paper ───────────────────────────────
+!paper/figures/
+
+# ── Coverage & testing ────────────────────────
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+coverage.xml
+*.cover
+nosetests.xml
+
+# ── Type checking ────────────────────────────
+.mypy_cache/
+.pytype/
+.pyre/
+
+# ── DVC ──────────────────────────────────────
+# Keep .dvc folder (DVC config) but ignore cache
+.dvc/cache/
+.dvc/tmp/
+# DVC data files are tracked via .dvc pointer files
+*.dvc  # These ARE committed — they point to data
+
+# ── Miscellaneous ────────────────────────────
+*.zip
+*.tar.gz
+*.rar
+*.7z
+tmp/
+temp/
+scratch/
